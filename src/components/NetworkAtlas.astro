@@ -44,6 +44,7 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
 <script>
   import { scalePlotLabels } from '../lib/plotLabels';
   import { characterCommunityColours } from '../lib/characterColours';
+  import { fetchNetworkJson, fetchNetworkText } from '../lib/networkData';
   import * as d3 from 'd3';
 
   const canvas = document.getElementById('atlas-canvas')!;
@@ -84,18 +85,9 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
   const gLabels = scene.append('g').attr('class', 'labels');
 
   Promise.all([
-    fetch(`${base}/data/network/nodes.csv`).then(response => {
-      if (!response.ok) throw new Error(`Atlas nodes returned ${response.status}`);
-      return response.text();
-    }),
-    fetch(`${base}/data/network/edges.csv`).then(response => {
-      if (!response.ok) throw new Error(`Atlas edges returned ${response.status}`);
-      return response.text();
-    }),
-    fetch(`${base}/data/network/part-activity.json`).then(response => {
-      if (!response.ok) throw new Error(`Atlas part activity returned ${response.status}`);
-      return response.json();
-    }),
+    fetchNetworkText(base, '/data/network/nodes.csv'),
+    fetchNetworkText(base, '/data/network/edges.csv'),
+    fetchNetworkJson(base, '/data/network/part-activity.json'),
   ]).then(([nodesText, edgesText, partActivityRaw]) => {
     const allNodes = d3.csvParse(nodesText);
     const allEdges = d3.csvParse(edgesText);

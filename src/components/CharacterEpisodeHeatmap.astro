@@ -28,6 +28,7 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
   import * as d3 from 'd3';
   import { scalePlotLabels } from '../lib/plotLabels';
   import { characterCommunityColours } from '../lib/characterColours';
+  import { fetchNetworkText } from '../lib/networkData';
 
   type Point = {
     displayOrder: number;
@@ -53,7 +54,6 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
   const mobileFigure = window.matchMedia('(max-width: 48rem)');
   const base = (plate.dataset.base || window.location.pathname.replace(/\/network(?:\/index\.html)?\/?$/, '')).replace(/\/$/, '');
   const file = `${base}/data/network/character-through-episodes/figure3_ordered_trajectories.csv`;
-  const nodesFile = `${base}/data/network/nodes.csv`;
   const W = mobileFigure.matches ? 430 : 1180;
   const H = mobileFigure.matches ? 500 : 690;
   const PAD = mobileFigure.matches
@@ -127,10 +127,7 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
       if (!response.ok) throw new Error(`Figure 3 data returned ${response.status}`);
       return response.text();
     }),
-    fetch(nodesFile).then((response) => {
-      if (!response.ok) throw new Error(`Figure 3 community data returned ${response.status}`);
-      return response.text();
-    }),
+    fetchNetworkText(base, '/data/network/nodes.csv'),
   ])
     .then(([text, nodesText]) => {
       const communityByName = new Map(
