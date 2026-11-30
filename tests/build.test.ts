@@ -36,4 +36,12 @@ describe('deployed pages', () => {
       expect(new Set(ids).size, route).toBe(ids.length);
     }
   });
+
+  it('keeps glossary search data in the rendered content', () => {
+    const glossary = pages.get('glossary/') || '';
+
+    expect(glossary).not.toContain('data-search-title=');
+    expect(glossary).not.toContain('data-search-quote=');
+    expect(glossary).not.toContain('data-search-copy=');
+  });
 });

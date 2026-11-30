@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   compactSearch,
+  createSearchIndex,
   highlightRanges,
   normaliseSearch,
+  searchMatchesIndex,
   searchMatches,
 } from '../src/scripts/siteSearch';
 
@@ -21,6 +23,13 @@ describe('site search', () => {
   it('ignores punctuation within a contiguous phrase', () => {
     expect(matches("Gravity's Rainbow", 'gravitys rainbow')).toBe(true);
     expect(matches("Gravity's Rainbow", 'rainbow gravity')).toBe(false);
+  });
+
+  it('matches a precomputed search index', () => {
+    const index = createSearchIndex("Gravity's Rainbow");
+    const query = normaliseSearch('gravitys rainbow');
+
+    expect(searchMatchesIndex(index, query, compactSearch(query))).toBe(true);
   });
 
   it('keeps non-Latin letters in queries', () => {

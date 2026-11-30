@@ -1,3 +1,8 @@
+export interface SearchIndex {
+  normalised: string;
+  compact: string;
+}
+
 export function normaliseSearch(value: string): string {
   return value
     .toLocaleLowerCase()
@@ -14,15 +19,29 @@ export function compactSearch(value: string): string {
   return normaliseSearch(value).replace(/\s+/g, '');
 }
 
+export function createSearchIndex(value: string): SearchIndex {
+  const normalised = normaliseSearch(value);
+  return {
+    normalised,
+    compact: normalised.replace(/\s+/g, ''),
+  };
+}
+
+export function searchMatchesIndex(
+  value: SearchIndex,
+  query: string,
+  compactQuery: string = compactSearch(query)
+): boolean {
+  return value.normalised.includes(query)
+    || (compactQuery.length > 1 && value.compact.includes(compactQuery));
+}
+
 export function searchMatches(
   value: string,
   query: string,
   compactQuery: string = compactSearch(query)
 ): boolean {
-  const normalisedValue = normaliseSearch(value);
-  const compactValue = normalisedValue.replace(/\s+/g, '');
-  return normalisedValue.includes(query)
-    || (compactQuery.length > 1 && compactValue.includes(compactQuery));
+  return searchMatchesIndex(createSearchIndex(value), query, compactQuery);
 }
 
 function normaliseCharacter(value: string): string {

@@ -31,19 +31,12 @@ function renderInline(text: string): string {
 const contextParts = splitHighlight(entry.context.excerpt, entry.context.highlightedTerm);
 const labelById = new Map(entries.map((item) => [item.id, item.displayLabel]));
 const episodeLabel = entry.chronology.episodeId;
-const searchCopy = [
-  entry.apparatus.explanation,
-  ...(entry.externalRefs?.flatMap((ref) => [ref.label, ref.note || '']) || []),
-].filter(Boolean).join(' ');
 ---
 
 <section
   class="glossary-entry"
   data-entry-id={entry.id}
   data-narrative-anchor={entry.narrativeAnchorId}
-  data-search-title={`${entry.displayLabel} ${entry.railLabel || ''} ${entry.context.highlightedTerm}`}
-  data-search-quote={entry.context.excerpt}
-  data-search-copy={searchCopy}
   style={`--entry-color: var(${entry.colorVar})`}
 >
   <header class="entry-header" id={`glossary-${entry.id}`}>

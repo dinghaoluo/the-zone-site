@@ -76,9 +76,10 @@ const episodeParts = Array.from(episodeGroups, ([part, episodes]) => ({ part, ep
 <script>
   import {
     compactSearch,
+    createSearchIndex,
     highlightElementText,
     normaliseSearch,
-    searchMatches,
+    searchMatchesIndex,
   } from '../scripts/siteSearch';
 
   const layout = document.querySelector('[data-glossary-scroll]') as HTMLElement | null;
@@ -102,12 +103,26 @@ const episodeParts = Array.from(episodeGroups, ([part, episodes]) => ({ part, ep
       const id = entry.dataset.entryId || '';
       const titleElement = entry.querySelector<HTMLHeadingElement>('h2');
       const quoteElement = entry.querySelector<HTMLParagraphElement>('.pull-quote p');
+      const mainText = entry.querySelector<HTMLElement>('.entry-main-text')?.textContent?.trim() || '';
+      const referenceText = Array.from(entry.querySelectorAll<HTMLElement>('.entry-refs .entry-list li'))
+        .map((reference) => Array.from(reference.children)
+          .map((child) => child.textContent?.trim() || '')
+          .filter(Boolean)
+          .join(' '))
+        .filter(Boolean)
+        .join(' ');
+      const title = [
+        titleElement?.textContent?.trim() || '',
+        termById.get(id)?.textContent?.trim() || '',
+        quoteElement?.querySelector('mark')?.textContent?.trim() || '',
+      ].filter(Boolean).join(' ');
+      const copy = [mainText, referenceText].filter(Boolean).join(' ');
       return {
         entry,
         id,
-        title: entry.dataset.searchTitle || '',
-        quote: entry.dataset.searchQuote || '',
-        copy: entry.dataset.searchCopy || '',
+        title: createSearchIndex(title),
+        quote: createSearchIndex(quoteElement?.textContent || ''),
+        copy: createSearchIndex(copy),
         term: termById.get(id) || null,
         titleElement,
         quoteElement,
@@ -337,9 +352,9 @@ const episodeParts = Array.from(episodeGroups, ([part, episodes]) => ({ part, ep
       const matchedEntries: HTMLElement[] = [];
 
       for (const record of searchRecords) {
-        const titleMatched = hasQuery && searchMatches(record.title, query, compactQuery);
-        const quoteMatched = hasQuery && searchMatches(record.quote, query, compactQuery);
-        const copyMatched = hasQuery && searchMatches(record.copy, query, compactQuery);
+        const titleMatched = hasQuery && searchMatchesIndex(record.title, query, compactQuery);
+        const quoteMatched = hasQuery && searchMatchesIndex(record.quote, query, compactQuery);
+        const copyMatched = hasQuery && searchMatchesIndex(record.copy, query, compactQuery);
         const isMatch = !hasQuery || titleMatched || quoteMatched || copyMatched;
         const listItem = record.term?.closest('li') || null;
 
