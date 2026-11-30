@@ -102,6 +102,7 @@ export function createLexicalRenderer(root: HTMLElement, actions: RendererAction
   let edges: EdgeRecord[] = [];
   let nodeMap = new Map<string, NodeView>();
   let edgeMap = new Map<string, EdgeRecord>();
+  let incidentEdgeMap = new Map<string, EdgeRecord[]>();
   let edgeMode: 'backbone' | 'all' = 'backbone';
   let focusedCommunity: number | null = null;
   let selectedNode: string | null = null;
@@ -740,7 +741,22 @@ export function createLexicalRenderer(root: HTMLElement, actions: RendererAction
   }
 
   function incidentEdges(nodeId: string) {
-    return edges.filter((edge) => edge.source === nodeId || edge.target === nodeId).sort((a, b) => b.npmi - a.npmi || a.id.localeCompare(b.id));
+    return incidentEdgeMap.get(nodeId) || [];
+  }
+
+  function indexIncidentEdges() {
+    incidentEdgeMap = new Map();
+    for (const edge of edges) {
+      for (const nodeId of [edge.source, edge.target]) {
+        const incident = incidentEdgeMap.get(nodeId) || [];
+        incident.push(edge);
+        incidentEdgeMap.set(nodeId, incident);
+      }
+    }
+
+    for (const incident of incidentEdgeMap.values()) {
+      incident.sort((a, b) => b.npmi - a.npmi || a.id.localeCompare(b.id));
+    }
   }
 
   function renderGraph() {
@@ -942,6 +958,7 @@ export function createLexicalRenderer(root: HTMLElement, actions: RendererAction
       nodes = records.map(node => ({ ...node, px: 0, py: 0, depth: 0, radius: 0 }));
       edges = links;
       edgeMap = new Map(edges.map(edge => [edge.id, edge]));
+      indexIncidentEdges();
       renderSvg();
       animateWebglHighlight();
       void initialiseWebgl();
