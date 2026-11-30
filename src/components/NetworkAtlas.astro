@@ -194,7 +194,9 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
       .data(simNodes).join('circle').attr('class', 'hit')
       .attr('cx', d => d.sx).attr('cy', d => d.sy)
       .attr('r', d => Math.max(rS(d.radius), 8) + 3)
-      .attr('fill', 'transparent').attr('cursor', 'pointer');
+      .attr('fill', 'transparent').attr('cursor', 'pointer')
+      .attr('tabindex', '0').attr('role', 'button')
+      .attr('aria-label', d => `Inspect ${d.name}`);
 
     function nodeInPart(n: SimNode) {
       if (!activePart) return true;
@@ -429,6 +431,11 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
       })
       .on('click', (ev, d) => {
         ev.stopPropagation();
+        selectNode(locked === d.id ? null : d.id);
+      })
+      .on('keydown', (ev, d) => {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        ev.preventDefault();
         selectNode(locked === d.id ? null : d.id);
       });
     svg.on('click', event => {

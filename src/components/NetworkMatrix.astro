@@ -181,7 +181,10 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
           .attr('data-row', top[row].short_name!)
           .attr('data-col', top[col].short_name!)
           .attr('data-pair', pairKey(top[row].id!, top[col].id!))
-          .attr('data-weight', w.toFixed(2));
+          .attr('data-weight', w.toFixed(2))
+          .attr('tabindex', '0')
+          .attr('role', 'img')
+          .attr('aria-label', `${top[row].short_name} and ${top[col].short_name}, co-occurrence ${w.toFixed(1)}`);
         pairDetails.set(pairKey(top[row].id!, top[col].id!), {
           rowName: top[row].short_name!,
           colName: top[col].short_name!,
@@ -291,6 +294,14 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
         hoveredPair = null;
         updatePairHighlight();
         tooltip.attr('aria-hidden', 'true').style('opacity', '0');
+      })
+      .on('focus', function() {
+        hoveredPair = d3.select(this).attr('data-pair');
+        updatePairHighlight();
+      })
+      .on('blur', () => {
+        hoveredPair = null;
+        updatePairHighlight();
       });
 
     const svgNode = svg.node() as SVGSVGElement;
