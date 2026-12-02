@@ -137,9 +137,10 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
 <script>
   import {
     compactSearch,
+    createSearchIndex,
     highlightElementText,
     normaliseSearch,
-    searchMatches,
+    searchMatchesIndex,
   } from '../scripts/siteSearch';
 
   const referencePage = document.querySelector<HTMLElement>('.reference-page');
@@ -172,11 +173,11 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
         noteElement,
         categoryElement,
         yearElement,
-        title: card.dataset.searchTitle || '',
-        creators: card.dataset.searchCreators || '',
-        note: card.dataset.searchNote || '',
-        category: card.dataset.searchCategory || '',
-        year: card.dataset.searchYear || '',
+        title: createSearchIndex(card.dataset.searchTitle || ''),
+        creators: createSearchIndex(card.dataset.searchCreators || ''),
+        note: createSearchIndex(card.dataset.searchNote || ''),
+        category: createSearchIndex(card.dataset.searchCategory || ''),
+        year: createSearchIndex(card.dataset.searchYear || ''),
         titleHtml: titleElement?.innerHTML || '',
         creatorsHtml: creatorsElement?.innerHTML || '',
         noteHtml: noteElement?.innerHTML || '',
@@ -238,11 +239,11 @@ const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
       let visible = 0;
 
       searchRecords.forEach(record => {
-        const titleMatched = hasSearch && searchMatches(record.title, normalisedQuery, compactQuery);
-        const creatorsMatched = hasSearch && searchMatches(record.creators, normalisedQuery, compactQuery);
-        const noteMatched = hasSearch && searchMatches(record.note, normalisedQuery, compactQuery);
-        const categoryMatched = hasSearch && searchMatches(record.category, normalisedQuery, compactQuery);
-        const yearMatched = hasSearch && searchMatches(record.year, normalisedQuery, compactQuery);
+        const titleMatched = hasSearch && searchMatchesIndex(record.title, normalisedQuery, compactQuery);
+        const creatorsMatched = hasSearch && searchMatchesIndex(record.creators, normalisedQuery, compactQuery);
+        const noteMatched = hasSearch && searchMatchesIndex(record.note, normalisedQuery, compactQuery);
+        const categoryMatched = hasSearch && searchMatchesIndex(record.category, normalisedQuery, compactQuery);
+        const yearMatched = hasSearch && searchMatchesIndex(record.year, normalisedQuery, compactQuery);
         const matchesCategory = activeCategory === 'all'
           || record.card.dataset.category === activeCategory;
         const matchesSearch = !hasSearch
