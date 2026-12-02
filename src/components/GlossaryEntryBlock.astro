@@ -4,10 +4,10 @@ import PullQuote from './PullQuote.astro';
 
 interface Props {
   entry: GlossaryFocusEntry;
-  entries: GlossaryFocusEntry[];
+  labelById: Map<string, string>;
 }
 
-const { entry, entries } = Astro.props;
+const { entry, labelById } = Astro.props;
 
 function splitHighlight(text: string, highlight: string) {
   const idx = text.toLocaleLowerCase().indexOf(highlight.toLocaleLowerCase());
@@ -29,7 +29,6 @@ function renderInline(text: string): string {
 }
 
 const contextParts = splitHighlight(entry.context.excerpt, entry.context.highlightedTerm);
-const labelById = new Map(entries.map((item) => [item.id, item.displayLabel]));
 const episodeLabel = entry.chronology.episodeId;
 ---
 

@@ -11,6 +11,7 @@ interface Props {
 
 const { entries } = Astro.props;
 const sortedEntries = [...entries].sort((a, b) => a.chronology.sort - b.chronology.sort);
+const labelById = new Map(sortedEntries.map((entry) => [entry.id, entry.displayLabel]));
 const episodeGroups = new Map<string, { episodeId: string; targetId: string }[]>();
 const seenEpisodes = new Set<string>();
 
@@ -67,7 +68,7 @@ const episodeParts = Array.from(episodeGroups, ([part, episodes]) => ({ part, ep
 
   <div class="glossary-entry-stack" role="region" aria-label="Glossary entries">
     <p class="glossary-search-empty" data-glossary-search-empty hidden>No matching terms.</p>
-    {sortedEntries.map((entry) => <GlossaryEntryBlock entry={entry} entries={sortedEntries} />)}
+    {sortedEntries.map((entry) => <GlossaryEntryBlock entry={entry} labelById={labelById} />)}
   </div>
 
   <BackToTop />
