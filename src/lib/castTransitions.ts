@@ -16,11 +16,25 @@ export type CastBoundary = {
 export function compactCastTransitions(boundaryText: string, contributorText: string): CastBoundary[] {
   const contributors = csvParse(contributorText);
   const asBoolean = (value: string | undefined) => ['true', '1', 'yes', 'True'].includes(value ?? '');
+  type ContributorRow = (typeof contributors)[number];
+  const rowsByDirection = new Map<string, ContributorRow[]>();
+
+  for (const row of contributors) {
+    const contribution = +row.jsd_contribution_bits!;
+    const sign = Math.sign(+row.smoothed_share_change!);
+    if (contribution <= 0 || sign === 0) continue;
+    const key = `${+row.boundary_index!}:${sign}`;
+    const rows = rowsByDirection.get(key) || [];
+    rows.push(row);
+    rowsByDirection.set(key, rows);
+  }
+
+  for (const rows of rowsByDirection.values()) {
+    rows.sort((a, b) => +b.jsd_contribution_bits! - +a.jsd_contribution_bits! || a.canonical_name!.localeCompare(b.canonical_name!));
+  }
 
   function direction(index: number, sign: number): CastDirection {
-    const rows = contributors
-      .filter(row => +row.boundary_index! === index && +row.jsd_contribution_bits! > 0 && Math.sign(+row.smoothed_share_change!) === sign)
-      .sort((a, b) => +b.jsd_contribution_bits! - +a.jsd_contribution_bits! || a.canonical_name!.localeCompare(b.canonical_name!));
+    const rows = rowsByDirection.get(`${index}:${sign}`) || [];
     const named = rows.filter(row => row.change_type !== 'zero in both').slice(0, 3);
     const names = new Set(named.map(row => row.canonical_name));
     return {
