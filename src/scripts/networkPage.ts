@@ -3,6 +3,26 @@
   const networkTocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.network-toc a[href^="#"]'));
   const networkReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let sectionScrollFrame = 0;
+  const networkViewportScrollUpdates = new Set<() => void>();
+  const networkViewportResizeUpdates = new Set<() => void>();
+  let networkViewportFrame = 0;
+  let networkViewportResizePending = false;
+
+  function queueNetworkViewportUpdate(event: 'scroll' | 'resize') {
+    if (event === 'resize') networkViewportResizePending = true;
+    if (networkViewportFrame) return;
+    networkViewportFrame = window.requestAnimationFrame(() => {
+      networkViewportFrame = 0;
+      networkViewportScrollUpdates.forEach((update) => update());
+      if (networkViewportResizePending) {
+        networkViewportResizePending = false;
+        networkViewportResizeUpdates.forEach((update) => update());
+      }
+    });
+  }
+
+  window.addEventListener('scroll', () => queueNetworkViewportUpdate('scroll'), { passive: true });
+  window.addEventListener('resize', () => queueNetworkViewportUpdate('resize'));
 
   function easeInOutCubic(progress: number) {
     return progress < 0.5
@@ -301,12 +321,12 @@
     closeLedeTooltip(true);
   });
 
-  window.addEventListener('scroll', () => {
-    if (activeLedeTrigger) queueLedeTooltipPosition();
-  }, { passive: true });
-  window.addEventListener('resize', () => {
-    queueLedeMarginNotesPosition();
-    if (activeLedeTrigger) queueLedeTooltipPosition();
+  networkViewportScrollUpdates.add(() => {
+    if (activeLedeTrigger) positionLedeTooltip();
+  });
+  networkViewportResizeUpdates.add(positionLedeMarginNotes);
+  networkViewportResizeUpdates.add(() => {
+    if (activeLedeTrigger) positionLedeTooltip();
   });
 
   const matrixPairRefs = document.querySelectorAll<HTMLButtonElement>('[data-matrix-pair], [data-matrix-pairs]');
@@ -594,8 +614,6 @@
     reducedMotion.addEventListener('change', updateBackgroundMotion);
     const fadeStart = 80;
     const fadeEnd = 400;
-    let ticking = false;
-
     function updateOpacity() {
       const scrollY = window.scrollY;
       let opacity = 0.09;
@@ -604,14 +622,8 @@
         opacity = 0.09 * (1 - progress);
       }
       backdrop!.style.opacity = String(opacity);
-      ticking = false;
     }
 
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(updateOpacity);
-        ticking = true;
-      }
-    }, { passive: true });
+    networkViewportScrollUpdates.add(updateOpacity);
     updateOpacity();
   }
